@@ -1,0 +1,46 @@
+// Prisma schema — Module 1 bootstrap
+// Only the minimum needed to prove the pipeline works end-to-end
+// (DB connection, migration, deploy). We'll extend this model-by-model
+// as we build each feature module (Profile, Chat, Groups, Status, Calls, etc.)
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id          String   @id @default(uuid())
+  phone       String?  @unique
+  email       String?  @unique
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  // Populated in Module 2 (Auth) and Module 3 (Profile)
+  // name, bio, avatarUrl, etc. will be added then rather than
+  // guessed at now — keeps each migration tied to the module that needs it.
+
+  otpRequests OtpRequest[]
+
+  @@map("users")
+}
+
+// Minimal OTP model so we can prove the full pipeline
+// (backend -> Postgres -> Railway) works before Module 2 builds the real flow.
+model OtpRequest {
+  id         String   @id @default(uuid())
+  identifier String   // phone number or email
+  codeHash   String   // never store raw OTP
+  expiresAt  DateTime
+  consumed   Boolean  @default(false)
+  createdAt  DateTime @default(now())
+
+  user       User?    @relation(fields: [userId], references: [id])
+  userId     String?
+
+  @@index([identifier])
+  @@map("otp_requests")
+}
