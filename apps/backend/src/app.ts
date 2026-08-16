@@ -3,6 +3,7 @@ import cors from "cors";
 import helmet from "helmet";
 import { env } from "@/config/env";
 import { healthRouter } from "@/routes/health.routes";
+import { authRouter } from "@/modules/auth/auth.routes";
 
 export function createApp() {
   const app = express();
@@ -12,6 +13,7 @@ export function createApp() {
   app.use(express.json({ limit: "5mb" })); // generous-ish for base64 media edge cases later
 
   app.use("/health", healthRouter);
+  app.use("/auth", authRouter);
 
   // Future route mounts, added module by module:
   // app.use("/auth", authRouter);          // Module 2
